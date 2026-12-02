@@ -1,0 +1,50 @@
+Many of the changes can be found here: https://github.com/pret/pokecrystal/wiki/Tutorials
+
+General:
+- All bugfixes outlined in docs/bugs_and_glitches.md have been implemented
+- All censored/cut content restored from Japanese version
+
+QoL:
+- No password needed to reset the clock
+- Much faster saving
+- Prompt to reuse repels
+- Lottery is daily instead of weekly
+- Receive multiples of fruit from trees
+- Kurt makes apricorn balls instantly
+- Shorter low health beep
+- Added Tradeback Guy to the Mobile Center (Gameboy kid closest to the door)
+- Odd Egg now has 50/50 chance of giving a shiny like in Japanese version
+
+Moves n' stuff:
+- TMs are reusable
+- TM/HM names are shown in menus & when received
+- HMs are forgettable
+- Pokemon need only be able to learn a field move in order to use it
+- The Move Deleter is now the Move Reminder. This implementation can teach moves of previous evolutions as well
+- Goldenrod Move Tutor is free, available after clearing Radio Tower, and can teach endlessly
+
+Battle:
+- Twineedle can no longer poison Steel types; Tri Attack can no longer burn Fire types or freeze Ice types
+- Text updated to differentiate between miss, fail, & protect
+- Removed the AI's extra 25% chance to miss status moves
+- Removed both the badge stat boost & type boost
+
+Items:
+- Common wild hold item chance increased from 23% to 50%, rare from 2% to 5%
+- Abra holds Twistedspoon 5% of the time
+- Ditto holds MetalPowder 5% of the time
+- Jigglypuff holds Polkadot Bow 5% of the time
+- Pikachu holds Light Ball 5% of the time
+- Machop holds Brick Piece 5% of the time
+- Mary now gives BrightPowder like in HGSS instead of another Pink Bow
+- Scope Lens placed outside the Battle Tower
+
+Aesthetics:
+- Applied a BGB style color filter. Included program used to edit source pngs with instructions
+
+Miscellaneous:
+- Able to bike through the National Park gates
+- Improved outdoor sprite system
+
+
+more to come...
