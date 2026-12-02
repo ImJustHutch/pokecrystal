@@ -5,6 +5,7 @@
 	const POKEMONFANCLUB_TEACHER
 	const POKEMONFANCLUB_FAIRY
 	const POKEMONFANCLUB_ODDISH
+	const POKEMONFANCLUB_MOVE_MANIAC
 
 PokemonFanClub_MapScripts:
 	def_scene_scripts
@@ -111,6 +112,185 @@ PokemonFanClubBayleefScript:
 	waitbutton
 	closetext
 	end
+
+PokemonFanClubMoveManiacScript:
+    faceplayer
+    opentext
+    writetext PokemonFanClubMoveManiacWantMeToTeachText
+    yesorno
+    iffalse .Refused
+    writetext PokemonFanClubMoveManiacShallITeachText
+    callasm .SetupMovesMenu
+    callasm .LoadMovesMenu
+    writetext PokemonFanClubMoveManiacMoveText
+    iffalse .CloseTutor
+    special MoveTutor2
+    iffalse .TeachMove
+.CloseTutor
+    sjump .Refused
+
+.LoadMovesMenu:
+    call ClearSprites
+    call LoadStandardMenuHeader
+    ld hl, .MovesMenu
+    call LoadMenuHeader
+    xor a
+    ld [wMenuCursorPosition], a
+    ld [wMenuScrollPosition], a
+    ldh [hBGMapMode], a
+    call InitScrollingMenu
+    call ScrollingMenu
+    ld a, [wMenuJoypad]
+    cp B_BUTTON
+    jr z, .cancel_selection
+    ld a, [wMenuSelection]
+    cp -1 ; CANCEL
+    jr z, .cancel_selection
+; selection confirmed
+;    assert wMenuSelectionQuantity == wMenuSelection + 1
+    ld hl, wMenuSelection
+    ld a, [hl]
+    ld [wNamedObjectIndex], a
+;    ld a, [hl]
+    ld [wPokemonFanClubMoveManiac], a ; not used for menus anymore at this point
+;    ld b, a
+;    call .GetAmountOfCrystals
+;    cp b
+;    jr c, .not_enough_crystals
+    ld a, TRUE
+    ld [wScriptVar], a
+    ret
+.cancel_selection:
+    ld a, FALSE
+    ld [wScriptVar], a
+    ret
+
+.MovesMenu:
+    db MENU_BACKUP_TILES
+    menu_coords 1, 4, 18, 10
+    dw .MovesMenuData
+    db 1
+
+.MovesMenuData:
+    db SCROLLINGMENU_DISPLAY_ARROWS
+    db 3, 0 ; height
+;    db 1 ; width ("1" triggers Function 2 to run)
+    db SCROLLINGMENU_ITEMS_NORMAL ; item format
+    dba wPokemonFanClubMoveManiac
+    dba .DisplayMoveName
+    dba NULL
+	dba NULL
+
+.DisplayAmountOkNotReally:
+; this is usually for displaying something on the right
+; hand side of the menu, but we don't need that here
+    ret
+
+.DisplayMoveName:
+    push de
+    ld a, [wMenuSelection]
+    ld [wNamedObjectIndex], a
+    call GetMoveName
+    pop hl
+    jp PlaceString
+
+.SetupMovesMenu:
+; copy the whole move list
+    ld hl, .FullMoveList
+    ld de, wPokemonFanClubMoveManiac
+    ld bc, .FullMoveListEnd - .FullMoveList
+    call CopyBytes
+
+; move the CANCEL indicator
+;    add a ; a *= 2, because quantity is factored in
+	dec hl
+    ld [hl], a
+;.got_menu
+    ret
+
+.FullMoveList:
+    db 35 ; list length
+; list items
+    db MEGA_PUNCH
+	db RAZOR_WIND
+	db SWORDS_DANCE
+	db WHIRLWIND
+	db MEGA_KICK
+	db HORN_DRILL
+	db BODY_SLAM
+	db TAKE_DOWN
+	db DOUBLE_EDGE
+	db BUBBLEBEAM
+	db WATER_GUN
+	db PAY_DAY
+	db SUBMISSION
+	db COUNTER
+	db SEISMIC_TOSS
+	db RAGE
+	db MEGA_DRAIN
+	db DRAGON_RAGE
+	db FISSURE
+	db TELEPORT
+	db MIMIC
+	db REFLECT
+	db BIDE
+	db METRONOME
+	db SELFDESTRUCT
+	db EGG_BOMB
+	db SKULL_BASH
+	db SOFTBOILED
+	db SKY_ATTACK
+	db THUNDER_WAVE
+	db PSYWAVE
+	db EXPLOSION
+	db ROCK_SLIDE
+	db TRI_ATTACK
+	db SUBSTITUTE
+    db -1 ; terminator
+.FullMoveListEnd:
+
+.Refused:
+    writetext PokemonFanClubMoveManiacDropByAnytimeText
+    sjump .EndingOffPokemonFanClubMoveManiac
+
+.TeachMove:
+    writetext PokemonFanClubMoveManiacExcellentText
+.EndingOffPokemonFanClubMoveManiac:
+    waitbutton
+    closetext
+    end
+
+PokemonFanClubMoveManiacWantMeToTeachText:
+    text "Hiya! I'm the"
+	line "MOVE MANIAC."
+
+    para "I know all sorts"
+    line "of moves #MON"
+
+    para "from KANTO can"
+	line "learn."
+
+    para "Want me to teach"
+    line "your #MON some"
+    cont "moves?"
+    done
+
+PokemonFanClubMoveManiacShallITeachText:
+    text "Which move shall"
+    line "I teach?"
+    done
+
+PokemonFanClubMoveManiacDropByAnytimeText:
+    text "Drop by anytime!"
+    done
+
+PokemonFanClubMoveManiacExcellentText:
+    text "Do visit again!"
+    done
+
+PokemonFanClubMoveManiacMoveText:
+    text_start
+    done
 
 PokemonFanClubListenSign:
 	jumptext PokemonFanClubListenSignText
@@ -314,3 +494,4 @@ PokemonFanClub_MapEvents:
 	object_event  7,  2, SPRITE_TEACHER, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, PokemonFanClubTeacherScript, -1
 	object_event  2,  4, SPRITE_FAIRY, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, PokemonFanClubClefairyDollScript, EVENT_VERMILION_FAN_CLUB_DOLL
 	object_event  7,  3, SPRITE_ODDISH, SPRITEMOVEDATA_POKEMON, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, PokemonFanClubBayleefScript, -1
+	object_event  7,  4, SPRITE_SUPER_NERD, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, PokemonFanClubMoveManiacScript, -1

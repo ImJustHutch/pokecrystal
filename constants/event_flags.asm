@@ -1461,7 +1461,8 @@
 	const EVENT_BATTLE_TOWER_OPEN_CIVILIANS
 	const EVENT_MET_MOVE_TUTOR
 	const EVENT_BATTLE_TOWER_OUTSIDE_SCOPE_LENS
-; Unused: next 46 events
+	const EVENT_VERMILION_FAN_CLUB_MOVE_MANIAC
+; Unused: next 45 events
 
 	const_next 2048
 DEF NUM_EVENTS EQU const_value ; 800

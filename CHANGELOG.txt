@@ -28,6 +28,7 @@ Battle:
 - Text updated to differentiate between miss, fail, & protect
 - Removed the AI's extra 25% chance to miss status moves
 - Removed both the badge stat boost & type boost
+- Mineral Badge makes Pokémon L70 & under obey instead of the Storm Badge
 
 Items:
 - Common wild hold item chance increased from 23% to 50%, rare from 2% to 5%

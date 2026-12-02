@@ -184,3 +184,4 @@ SpecialsPointers::
 	add_special InitialClearDSTFlag
 	add_special UnusedDummySpecial ; unused
 	add_special TradebackNPC
+	add_special MoveTutor2
