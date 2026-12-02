@@ -1501,7 +1501,7 @@ Function1009d2:
 	ldh [rVBK], a
 
 	ld hl, w3_d800
-	debgcoord 0, 0
+	debgcoord 0, 0 ; vAttrmap0
 	lb bc, $03, $24
 	call Get2bpp
 
@@ -4561,7 +4561,7 @@ String_101fd2:
 	next "に　でんわを　かけています@"
 
 String_101fe1:
-	db   "でんわが　つながりました!@"
+	db   "でんわが　つながりました！@"
 
 String_101fef:
 	db   "つうわを"
@@ -6700,7 +6700,7 @@ Function102ff5:
 	ret
 
 String_103002:
-	db   "その#を　こうかんすると"
+	db   "その<POKEMON>を　こうかんすると"
 	next "せんとう　できなく　なっちゃうよ！"
 	db   "@"
 

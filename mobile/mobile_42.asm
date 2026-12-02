@@ -159,7 +159,7 @@ Function1080b7:
 	ld a, $1
 	ldh [rVBK], a
 	ld hl, MobileTradeGFX
-	ld de, vTiles2
+	ld de, vTiles5
 	call Decompress
 
 	ld a, $0
@@ -258,7 +258,7 @@ Function108157:
 MobileTradeAnim_ClearTiles:
 	ld a, $1
 	ldh [rVBK], a
-	ld hl, vTiles0
+	ld hl, vTiles3
 	ld bc, 3 * $80 tiles
 	xor a
 	call ByteFill
@@ -273,7 +273,7 @@ MobileTradeAnim_ClearTiles:
 MobileTradeAnim_ClearBGMap:
 	ld a, $1
 	ldh [rVBK], a
-	hlbgcoord 0, 0
+	hlbgcoord 0, 0 ; vAttrmap0
 	ld bc, 2 * TILEMAP_AREA
 	ld a, $0
 	call ByteFill
@@ -827,7 +827,7 @@ MobileTradeAnim_10:
 	ld a, $1
 	ldh [rVBK], a
 	ld hl, MobileTradeGFX
-	ld de, vTiles2
+	ld de, vTiles5
 	call Decompress
 	ld a, $0
 	ldh [rVBK], a
@@ -870,7 +870,7 @@ MobileTradeAnim_11:
 	ld a, $1
 	ldh [rVBK], a
 	ld hl, MobileTradeGFX
-	ld de, vTiles2
+	ld de, vTiles5
 	call Decompress
 	ld a, $0
 	ldh [rVBK], a
@@ -1188,7 +1188,7 @@ asm_108966:
 	ld hl, vTiles2
 	lb bc, BANK(TradeGameBoyLZ), $31
 	call Request2bpp
-	call WaitTop
+	call FinishBGMapTransfer
 	call MobileTradeAnim_ClearTilemap
 	hlcoord 7, 2
 	xor a
@@ -1201,7 +1201,7 @@ asm_108966:
 Function10898a:
 	ld de, vTiles2
 	call MobileTradeAnim_GetFrontpic
-	call WaitTop
+	call FinishBGMapTransfer
 	call MobileTradeAnim_ClearTilemap
 	hlcoord 7, 2
 	xor a
@@ -1248,9 +1248,9 @@ MobileTradeAnim_DisplayReceivedMon:
 	ret
 
 MobileTradeAnim_DisplayEggData:
-	call WaitTop
+	call FinishBGMapTransfer
 	call MobileTradeAnim_ClearTilemap
-	ld a, HIGH(vBGMap1)
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	hlcoord 5, 0
 	ld b, 6
@@ -1264,14 +1264,14 @@ MobileTradeAnim_DisplayEggData:
 
 .EggTemplate:
 	db   "タマゴ"
-	next "おや/？？？？？"
-	next "<ID>№<DOT>？？？？？"
+	next "おや／？？？？？"
+	next "<ID>№．？？？？？"
 	db   "@"
 
 Function108a33:
-	call WaitTop
+	call FinishBGMapTransfer
 	call MobileTradeAnim_ClearTilemap
-	ld a, HIGH(vBGMap1)
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	hlcoord 5, 0
 	ld b, 6
@@ -1287,9 +1287,9 @@ Function108a33:
 	db "なぞのタマゴ@"
 
 MobileTradeAnim_LoadMonTemplate:
-	call WaitTop
+	call FinishBGMapTransfer
 	call MobileTradeAnim_ClearTilemap
-	ld a, HIGH(vBGMap1)
+	ld a, HIGH(vTilemap1)
 	ldh [hBGMapAddress + 1], a
 	hlcoord 4, 0
 	ld b,  6
@@ -1301,16 +1301,16 @@ MobileTradeAnim_LoadMonTemplate:
 	ret
 
 .MonTemplate:
-	db   "─　№<DOT>"
+	db   "─　№．"
 	next ""
 	next "おや／"
-	next "<ID>№<DOT>"
+	next "<ID>№．"
 	db   "@"
 
 MobileTradeAnim_MonDisplay_UpdateBGMap:
 	call WaitBGMap
-	call WaitTop
-	ld a, HIGH(vBGMap0)
+	call FinishBGMapTransfer
+	ld a, HIGH(vTilemap0)
 	ldh [hBGMapAddress + 1], a
 	ret
 
@@ -1372,7 +1372,7 @@ Function108ad4:
 .asm_108adf
 	ld a, $1
 	ldh [rVBK], a
-	ld hl, vTiles2 tile $4a
+	ld hl, vTiles5 tile $4a
 	lb bc, BANK(MobileCable1GFX), 16 ; aka BANK(MobileCable2GFX)
 	call Get2bppViaHDMA
 	call DelayFrame
@@ -1619,7 +1619,7 @@ Function108c6d:
 	debgcoord 0, 0
 	call Decompress
 	ld hl, MobileTradeTilemapLZ
-	debgcoord 0, 0, vBGMap1
+	debgcoord 0, 0, vTilemap1
 	call Decompress
 	ret
 
@@ -1627,10 +1627,10 @@ Function108c80:
 	ld a, $1
 	ldh [rVBK], a
 	ld hl, MobileTradeAttrmapLZ
-	debgcoord 0, 0
+	debgcoord 0, 0 ; vAttrmap0
 	call Decompress
 	ld hl, MobileTradeAttrmapLZ
-	debgcoord 0, 0, vBGMap1
+	debgcoord 0, 0, vAttrmap1
 	call Decompress
 	ld a, $0
 	ldh [rVBK], a

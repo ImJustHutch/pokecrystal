@@ -1787,7 +1787,7 @@ HandleWeather:
 .ended
 	ld hl, .WeatherEndedMessages
 	call .PrintWeatherMessage
-	xor a
+	xor a ; WEATHER_NONE
 	ld [wBattleWeather], a
 	ret
 
@@ -1805,15 +1805,19 @@ HandleWeather:
 
 .WeatherMessages:
 ; entries correspond to WEATHER_* constants
+	table_width 2
 	dw BattleText_RainContinuesToFall
 	dw BattleText_TheSunlightIsStrong
 	dw BattleText_TheSandstormRages
+	assert_table_length NUM_WEATHERS
 
 .WeatherEndedMessages:
 ; entries correspond to WEATHER_* constants
+	table_width 2
 	dw BattleText_TheRainStopped
 	dw BattleText_TheSunlightFaded
 	dw BattleText_TheSandstormSubsided
+	assert_table_length NUM_WEATHERS
 
 SubtractHPFromTarget:
 	call SubtractHP
@@ -3079,7 +3083,7 @@ MonFaintedAnimation:
 	dec b
 	jr nz, .InnerLoop
 
-	ld bc, 20
+	ld bc, SCREEN_WIDTH
 	add hl, bc
 	ld de, .Spaces
 	call PlaceString
@@ -4901,7 +4905,9 @@ UpdateHPPal:
 	jp FinishBattleAnim
 
 Battle_DummyFunction:
-; called before placing either battler's nickname in the HUD
+; Called before placing either battler's nickname in the HUD.
+; This was CenterMonName in Gen 1.
+; In Gen 2, pokemon nicknames are always left-aligned on the HUD.
 	ret
 
 BattleMenu:
@@ -8012,11 +8018,11 @@ BattleIntro:
 	ld b, SCGB_BATTLE_GRAYSCALE
 	call GetSGBLayout
 	ld hl, rLCDC
-	res B_LCDC_WIN_MAP, [hl] ; select vBGMap0/vBGMap2
+	res B_LCDC_WIN_MAP, [hl] ; select vTilemap0/vAttrmap0
 	call InitBattleDisplay
 	call BattleStartMessage
 	ld hl, rLCDC
-	set B_LCDC_WIN_MAP, [hl] ; select vBGMap1/vBGMap3
+	set B_LCDC_WIN_MAP, [hl] ; select vTilemap1/vAttrmap1
 	xor a
 	ldh [hBGMapMode], a
 	call EmptyBattleTextbox
@@ -8057,7 +8063,7 @@ BackUpBGMap2:
 	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	ld hl, wDecompressScratch
-	ld bc, $40 tiles ; vBGMap3 - vBGMap2
+	ld bc, $40 tiles ; vAttrmap1 - vAttrmap0
 	ld a, $2
 	call ByteFill
 	ldh a, [rVBK]
@@ -8065,7 +8071,7 @@ BackUpBGMap2:
 	ld a, $1
 	ldh [rVBK], a
 	ld de, wDecompressScratch
-	hlbgcoord 0, 0 ; vBGMap2
+	hlbgcoord 0, 0 ; vAttrmap0
 	lb bc, BANK(BackUpBGMap2), $40
 	call Request2bpp
 	pop af
@@ -8456,7 +8462,7 @@ ReadAndPrintLinkBattleRecord:
 	pop hl
 	call PlaceString
 	pop hl
-	ld de, 26
+	ld de, SCREEN_WIDTH + 6
 	add hl, de
 	push hl
 	ld de, wLinkBattleRecordWins

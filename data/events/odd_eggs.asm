@@ -1,37 +1,38 @@
 DEF NUM_ODD_EGGS EQU 14
 
-MACRO prob
-	DEF prob_total += \1
-	dw prob_total * $ffff / 100
+DEF odd_egg_prob_total = 0
+
+MACRO odd_egg_prob
+	DEF odd_egg_prob_total += \1
+	dw odd_egg_prob_total * $ffff / 100
 ENDM
 
 OddEggProbabilities:
 ; entries correspond to OddEggs (below)
 	table_width 2
-DEF prob_total = 0
 ; Pichu
-	prob 8
-	prob 8
+	odd_egg_prob 8
+	odd_egg_prob 8
 ; Cleffa
-	prob 7
-	prob 7
+	odd_egg_prob 7
+	odd_egg_prob 7
 ; Igglybuff
-	prob 7
-	prob 7
+	odd_egg_prob 7
+	odd_egg_prob 7
 ; Smoochum
-	prob 7
-	prob 7
+	odd_egg_prob 7
+	odd_egg_prob 7
 ; Magby
-	prob 7
-	prob 7
+	odd_egg_prob 7
+	odd_egg_prob 7
 ; Elekid
-	prob 7
-	prob 7
+	odd_egg_prob 7
+	odd_egg_prob 7
 ; Tyrogue
-	prob 7
-	prob 7
+	odd_egg_prob 7
+	odd_egg_prob 7
 	assert_table_length NUM_ODD_EGGS
-	assert prob_total == 100, "OddEggProbabilities do not sum to 100%!"
+	assert odd_egg_prob_total == 100, "OddEggProbabilities sum to {d:odd_egg_prob_total}%, not 100%!"
 
 OddEggs:
 	table_width NICKNAMED_MON_STRUCT_LENGTH

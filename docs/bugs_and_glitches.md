@@ -54,6 +54,7 @@ Fixes in the [multi-player battle engine](#multi-player-battle-engine) category 
   - ["Smart" AI discourages Conversion2 after the first turn](#smart-ai-discourages-conversion2-after-the-first-turn)
   - ["Smart" AI does not encourage Solar Beam, Flame Wheel, or Moonlight during Sunny Day](#smart-ai-does-not-encourage-solar-beam-flame-wheel-or-moonlight-during-sunny-day)
   - ["Cautious" AI may fail to discourage residual moves](#cautious-ai-may-fail-to-discourage-residual-moves)
+  - [AI does not discourage Nightmare if the player has any status condition](#ai-does-not-discourage-nightmare-if-the-player-has-any-status-condition)
   - [AI does not discourage Future Sight when it's already been used](#ai-does-not-discourage-future-sight-when-its-already-been-used)
   - [AI makes a false assumption about `CheckTypeMatchup`](#ai-makes-a-false-assumption-about-checktypematchup)
   - [AI use of Full Heal or Full Restore does not cure Nightmare status](#ai-use-of-full-heal-or-full-restore-does-not-cure-nightmare-status)
@@ -94,6 +95,7 @@ Fixes in the [multi-player battle engine](#multi-player-battle-engine) category 
   - [Only the first three evolution entries can have Stone compatibility reported correctly](#only-the-first-three-evolution-entries-can-have-stone-compatibility-reported-correctly)
   - [`EVOLVE_STAT` can break Stone compatibility reporting](#evolve_stat-can-break-stone-compatibility-reporting)
   - [A "HOF Master!" title for 200-Time Famers is defined but inaccessible](#a-hof-master-title-for-200-time-famers-is-defined-but-inaccessible)
+  - [Buena's midnight sign-off overwrites the previous radio line](#buenas-midnight-sign-off-overwrites-the-previous-radio-line)
 - [Scripted events](#scripted-events)
   - [Clair can give TM24 Dragonbreath twice](#clair-can-give-tm24-dragonbreath-twice)
   - [Daisy's grooming doesn't always increase happiness](#daisys-grooming-doesnt-always-increase-happiness)
@@ -1355,9 +1357,26 @@ AI_Cautious:
 ```
 
 
+### AI does not discourage Nightmare if the player has any status condition
+
+**Fix** Edit `AI_Redundant.Nightmare` in [engine/battle/ai/redundant.asm](https://github.com/pret/pokecrystal/blob/master/engine/battle/ai/redundant.asm):
+
+```diff
+ .Nightmare:
+-; BUG: AI does not discourage Nightmare if the player has any status condition (see docs/bugs_and_glitches.md)
+ 	ld a, [wBattleMonStatus]
+-	and a
++	and SLP_MASK
+ 	jr z, .Redundant
+ 	ld a, [wPlayerSubStatus1]
+ 	bit SUBSTATUS_NIGHTMARE, a
+ 	ret
+```
+
+
 ### AI does not discourage Future Sight when it's already been used
 
-**Fix:** Edit `AI_Redundant` in [engine/battle/ai/redundant.asm](https://github.com/pret/pokecrystal/blob/master/engine/battle/ai/redundant.asm):
+**Fix:** Edit `AI_Redundant.FutureSight` in [engine/battle/ai/redundant.asm](https://github.com/pret/pokecrystal/blob/master/engine/battle/ai/redundant.asm):
 
 ```diff
  .FutureSight:
@@ -1371,6 +1390,8 @@ AI_Cautious:
 
 
 ### AI makes a false assumption about `CheckTypeMatchup`
+
+There is an incorrect assumption about this function made in the AI related code: when the AI calls CheckTypeMatchup (not BattleCheckTypeMatchup), it assumes that placing the offensive type in a will make this function do the right thing. Since a is overwritten, this assumption is incorrect. A simple fix would be to load the move type for the current move into a in BattleCheckTypeMatchup, before falling through, which is consistent with how the rest of the code assumes this code works like.
 
 **Fix:** Edit `BattleCheckTypeMatchup` in [engine/battle/effect_commands.asm](https://github.com/pret/pokecrystal/blob/master/engine/battle/effect_commands.asm):
 
@@ -1479,6 +1500,7 @@ AI_Cautious:
 +	farcall CalcEnemyStats
  	ret
 ```
+
 
 ### AI might use its base reward value as an item
 
@@ -2389,6 +2411,27 @@ This supports up to six entries.
  	call PlaceString
  	hlcoord 13, 2
  	jr .finish
+```
+
+
+### Buena's midnight sign-off overwrites the previous radio line
+
+**Fix:** Edit `_BuenaRadioMidnightText9` and `_BuenaRadioMidnightText10` in [data/text/common_1.asm](https://github.com/pret/pokecrystal/blob/master/data/text/common_1.asm):
+
+```diff
+-; BUG: Buena's midnight sign-off overwrites the previous radio line (see docs/bugs_and_glitches.md)
+-
+ _BuenaRadioMidnightText9::
+-	text "I'm outta here!"
++	text_start
++	line "I'm outta here!"
+ 	done
+ 
+ _BuenaRadioMidnightText10::
+-	text "…"
++	text_start
++	line "…"
+ 	done
 ```
 
 
