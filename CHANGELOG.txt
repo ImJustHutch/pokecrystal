@@ -19,9 +19,10 @@ Moves n' stuff:
 - TMs are reusable
 - TM/HM names are shown in menus & when received
 - HMs are forgettable
-- Pokemon need only be able to learn a field move in order to use it
-- The Move Deleter is now the Move Reminder. This implementation can teach moves of previous evolutions as well
+- Pokémon only need to be able to learn a field move in order to use it
+- The Move Deleter is now the Move Reminder. This implementation can teach moves of previous evolutions. No Move Deleter means that there's no way to decrease the number of moves a Pokémon knows (e.g. once a Pokémon learns its 4th move, it will always have 4 moves). As it's uncommon for a Pokémon to want less than 4 moves, I don't consider this a huge loss.
 - Goldenrod Move Tutor is free, available after clearing Radio Tower, and can teach endlessly
+- Move Maniac added to the Pokémon Fan Club in Vermillion City. This tutor can teach Gen 1 TM moves not available in game to Kanto Pokémon and any new evolutions introduced (e.g. Slowking)
 
 Battle:
 - Twineedle can no longer poison Steel types; Tri Attack can no longer burn Fire types or freeze Ice types
