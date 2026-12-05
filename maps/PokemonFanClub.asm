@@ -119,44 +119,44 @@ PokemonFanClubMoveManiacScript:
     writetext PokemonFanClubMoveManiacWantMeToTeachText
     yesorno
     iffalse .Refused
+.TeachAgain
     writetext PokemonFanClubMoveManiacShallITeachText
     callasm .SetupMovesMenu
     callasm .LoadMovesMenu
-    writetext PokemonFanClubMoveManiacMoveText
-    iffalse .CloseTutor
+    iffalse .Refused
     special MoveTutor2
-    iffalse .TeachMove
-.CloseTutor
-    sjump .Refused
+    iftrue .Refused
+    writetext PokemonFanClubMoveManiacTeachAgainText
+	yesorno
+	iftrue .TeachAgain
+.Refused:
+    writetext PokemonFanClubMoveManiacAwwText
+    waitbutton
+    closetext
+    end
 
 .LoadMovesMenu:
-    call ClearSprites
     call LoadStandardMenuHeader
-    ld hl, .MovesMenu
-    call LoadMenuHeader
-    xor a
+    ld hl, .MovesMenuHeader
+    call CopyMenuHeader
+    call InitScrollingMenu
+	call UpdateSprites
+	xor a
     ld [wMenuCursorPosition], a
     ld [wMenuScrollPosition], a
     ldh [hBGMapMode], a
-    call InitScrollingMenu
     call ScrollingMenu
+	call CloseWindow
     ld a, [wMenuJoypad]
     cp B_BUTTON
     jr z, .cancel_selection
     ld a, [wMenuSelection]
-    cp -1 ; CANCEL
+    cp -1 							; CANCEL
     jr z, .cancel_selection
-; selection confirmed
-;    assert wMenuSelectionQuantity == wMenuSelection + 1
     ld hl, wMenuSelection
     ld a, [hl]
     ld [wNamedObjectIndex], a
-;    ld a, [hl]
-    ld [wPokemonFanClubMoveManiac], a ; not used for menus anymore at this point
-;    ld b, a
-;    call .GetAmountOfCrystals
-;    cp b
-;    jr c, .not_enough_crystals
+    ld [wPokemonFanClubMoveManiac], a
     ld a, TRUE
     ld [wScriptVar], a
     ret
@@ -165,25 +165,21 @@ PokemonFanClubMoveManiacScript:
     ld [wScriptVar], a
     ret
 
-.MovesMenu:
+.MovesMenuHeader:
     db MENU_BACKUP_TILES
-    menu_coords 1, 4, 18, 10
+    menu_coords 6, 2, 18, 10 		; left, top, right, down
     dw .MovesMenuData
     db 1
 
 .MovesMenuData:
     db SCROLLINGMENU_DISPLAY_ARROWS
-    db 3, 0 ; height
-;    db 1 ; width ("1" triggers Function 2 to run)
-    db SCROLLINGMENU_ITEMS_NORMAL ; item format
-    dba wPokemonFanClubMoveManiac
-    dba .DisplayMoveName
-    dba NULL
-	dba NULL
-
-.DisplayAmountOkNotReally:
-; this is usually for displaying something on the right
-; hand side of the menu, but we don't need that here
+    db 4, 0 						; height
+;    db 1 							; width ("1" triggers Function 2 to run)
+    db SCROLLINGMENU_ITEMS_NORMAL 	; item format
+    dba wPokemonFanClubMoveManiac	; menu items
+    dba .DisplayMoveName			; function1
+    dba NULL						; function2
+	dba NULL						; function3
     ret
 
 .DisplayMoveName:
@@ -194,23 +190,17 @@ PokemonFanClubMoveManiacScript:
     pop hl
     jp PlaceString
 
-.SetupMovesMenu:
-; copy the whole move list
+.SetupMovesMenu:					; copy the whole move list
     ld hl, .FullMoveList
     ld de, wPokemonFanClubMoveManiac
     ld bc, .FullMoveListEnd - .FullMoveList
     call CopyBytes
-
-; move the CANCEL indicator
-;    add a ; a *= 2, because quantity is factored in
 	dec hl
     ld [hl], a
-;.got_menu
     ret
 
 .FullMoveList:
     db 35 ; list length
-; list items
     db MEGA_PUNCH
 	db RAZOR_WIND
 	db SWORDS_DANCE
@@ -249,26 +239,15 @@ PokemonFanClubMoveManiacScript:
     db -1 ; terminator
 .FullMoveListEnd:
 
-.Refused:
-    writetext PokemonFanClubMoveManiacDropByAnytimeText
-    sjump .EndingOffPokemonFanClubMoveManiac
-
-.TeachMove:
-    writetext PokemonFanClubMoveManiacExcellentText
-.EndingOffPokemonFanClubMoveManiac:
-    waitbutton
-    closetext
-    end
-
 PokemonFanClubMoveManiacWantMeToTeachText:
     text "Hiya! I'm the"
 	line "MOVE MANIAC."
 
-    para "I know all sorts"
-    line "of moves #MON"
-
-    para "from KANTO can"
-	line "learn."
+	para "I collect old"
+	line "moves that #MON"
+	
+	para "used to be able"
+	line "to learn via TM."
 
     para "Want me to teach"
     line "your #MON some"
@@ -280,16 +259,19 @@ PokemonFanClubMoveManiacShallITeachText:
     line "I teach?"
     done
 
-PokemonFanClubMoveManiacDropByAnytimeText:
-    text "Drop by anytime!"
+PokemonFanClubMoveManiacAwwText:
+    text "Aww. Come back if"
+	line "you want to learn"
+	cont "some moves."
     done
 
-PokemonFanClubMoveManiacExcellentText:
-    text "Do visit again!"
-    done
-
-PokemonFanClubMoveManiacMoveText:
-    text_start
+PokemonFanClubMoveManiacTeachAgainText:
+    text "Cool! I love when"
+	line "I get to teach"
+	cont "my old moves!"
+	
+	para "Want me to teach"
+	line "another one?"
     done
 
 PokemonFanClubListenSign:
