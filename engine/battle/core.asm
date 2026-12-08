@@ -158,6 +158,10 @@ WildFled_EnemyFled_LinkBattleCanceled:
 	ret
 
 BattleTurn:
+	ldh a, [hInMenu]
+	push af
+	xor a ; sets value to 0 (default). can also do ld a, 1 for the value 1 which allows scrolling in battle menu
+	ldh [hInMenu], a
 .loop
 	call Stubbed_Increments5_a89a
 	call CheckContestBattleOver
@@ -227,6 +231,8 @@ BattleTurn:
 	jp .loop
 
 .quit
+	pop af
+	ldh [hInMenu], a
 	ret
 
 Stubbed_Increments5_a89a:
