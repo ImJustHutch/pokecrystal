@@ -1,4 +1,4 @@
-# Pokémon Crystal with all bugs fixed [![Build Status][ci-badge]][ci]
+# Pokémon Crystal with all bugs fixed!
 
 All Crystal 1.1 fixes have been implemented except for a corrupted tilemap. This means that there is no distinction between using "make" or "make crystal11" to build a rom. It will produce identical files apart from the name. And of course, all documented bugs in docs/bugs_and_glitches.md have been implemented...
 
