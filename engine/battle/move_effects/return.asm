@@ -18,7 +18,7 @@ BattleCommand_HappinessPower:
 	ldh [hDivisor], a
 	ld b, 4
 	call Divide
-	ldh a, [hQuotient + 3]\
+	ldh a, [hQuotient + 3]
 	and a
 	jr nz, .done
 	inc a
