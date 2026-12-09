@@ -1,35 +1,25 @@
-# Pokémon Crystal [![Build Status][ci-badge]][ci]
+# Pokémon Crystal with all bugs fixed [![Build Status][ci-badge]][ci]
 
-This is a disassembly of Pokémon Crystal.
+All Crystal 1.1 fixes have been implemented except for a corrupted tilemap. This means that there is no distinction between using "make" or "make crystal11" to build a rom. It will produce identical files apart from the name. And of course, all documented bugs in docs/bugs_and_glitches.md have been implemented...
 
-It builds the following ROMs:
+With one exception.
 
-- Pokemon - Crystal Version (UE) (V1.0) [C][!].gbc `sha1: f4cd194bdee0d04ca4eac29e09b8e4e9d818c133`
-- Pokemon - Crystal Version (UE) (V1.1) [C][!].gbc `sha1: f2f52230b536214ef7c9924f483392993e226cfb`
-- Pokemon - Crystal Version (A) [C][!].gbc `sha1: a0fc810f1d4e124434f7be2c989ab5b5892ddf36`
-- CRYSTAL_ps3_010328d.bin `sha1: c60d57a24bbe8ecf7cba54ab3f90669f97bd330d`
-- CRYSTAL_ps3_us_revise_010710d.bin `sha1: 391ae86b1d5a26db712ffe6c28bbf2a1f804c3c4`
-- CGBBYTE1.784.patch `sha1: a25517f60ca0e887d39ec698aa56a0040532a4b3`
+If memory serves, the "Some trainer NPCs have inconsistent overworld sprites" fix creates visual glitches without also implementing the improved outdoor sprite system (found in the pret/pokecrystal wiki tutorials section). Without it, I believe it causes too many different sprites/palettes to be loaded at one time in National Park. That's the only area that's affected to my knowledge\*, but I didn't want to implement a half-fix or add a feature outside the scope of this branch. Besides, it may have been intentional. That said, implement that change however you will. Or don't.
 
-To set up the repository, see [INSTALL.md](INSTALL.md).
+\* I do not know everything and could very well be wrong about some or all of that. This is just an issue I remember running into when making my hack.
 
+To pull the changes from this branch into your repository, add it as a remote, fetch, and pull like so:
+```bash
+git remote add hutch https://github.com/ImJustHutch/pokecrystal --track bugfix
+```
+```bash
+git fetch hutch
+```
+```bash
+git pull hutch bugfix
+```
 
-## See also
-
-- [**FAQ**](FAQ.md)
-- [**Documentation**][docs]
-- [**Wiki**][wiki] (includes [tutorials][tutorials])
-- [**Symbols**][symbols]
-- [**Tools**][tools]
-
-You can find us on [Discord (pret, #pokecrystal)](https://discord.gg/d5dubZ3).
-
-For other pret projects, see [pret.github.io](https://pret.github.io/).
-
-[docs]: https://pret.github.io/pokecrystal/
-[wiki]: https://github.com/pret/pokecrystal/wiki
-[tutorials]: https://github.com/pret/pokecrystal/wiki/Tutorials
-[symbols]: https://github.com/pret/pokecrystal/tree/symbols
-[tools]: https://github.com/pret/gb-asm-tools
-[ci]: https://github.com/pret/pokecrystal/actions
-[ci-badge]: https://github.com/pret/pokecrystal/actions/workflows/main.yml/badge.svg
+If you would like to use it as a base, simply create a new repo and clone this repository (please do not fork):
+```bash
+git clone -b bugfix --single-branch https://github.com/ImJustHutch/pokecrystal.git
+```
